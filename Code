@@ -1,0 +1,20 @@
+import torch
+from PIL import Image
+from transformers import TrOCRProcessor, VisionEncoderDecoderModel
+
+# 1. Load a pre-trained handwriting model
+# Note: This will download the model weights (~300MB) on first run
+processor = TrOCRProcessor.from_pretrained("microsoft/trocr-base-handwritten")
+model = VisionEncoderDecoderModel.from_pretrained("microsoft/trocr-base-handwritten")
+
+# 2. Load your handwriting image
+image = Image.open("your_handwriting_sample.jpg").convert("RGB")
+
+# 3. Preprocess and generate text
+pixel_values = processor(image, return_tensors="pt").pixel_values
+generated_ids = model.generate(pixel_values)
+
+# 4. Decode the output
+generated_text = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+print(f"Recognized Text: {generated_text}")
+
